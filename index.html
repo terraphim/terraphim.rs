@@ -260,10 +260,21 @@
 
     /* --- RESPONSIVE --- */
     @media (max-width: 640px) {
-      .nav-links { gap: 0.75rem; font-size: 0.8rem; }
+      .nav-inner { flex-wrap: wrap; justify-content: center; gap: 0.5rem; padding: 0 1rem; }
+      .nav-links { flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.75rem; font-size: 0.8rem; }
       .hero { padding: 3rem 1rem 2rem; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .arch-layer { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+      /* The performance table has four prose columns; the crate tables hold
+         package names and rely on nowrap. Let this one wrap and shrink. */
+      .perf-table td:first-child { white-space: normal; }
+      .perf-table th, .perf-table td { padding: 0.5rem 0.4rem; }
+      .perf-table { font-size: 0.8rem; }
+      /* Long package names such as terraphim-automata-node-rs cannot fit a
+         phone width on one line. Allow them to break rather than scroll. */
+      .crate-table td:first-child { white-space: normal; overflow-wrap: anywhere; }
+      .crate-table th, .crate-table td { padding: 0.5rem 0.4rem; }
+      .crate-table { font-size: 0.8rem; }
     }
   </style>
 </head>
@@ -668,7 +679,7 @@ cargo install terraphim-cli</pre>
     <h2>Performance Comparison</h2>
     <p>From ML pipeline to nanosecond inference</p>
   </div>
-  <table class="crate-table" style="max-width: 700px; margin: 0 auto;">
+  <table class="crate-table perf-table" style="max-width: 700px; margin: 0 auto;">
     <thead>
       <tr><th>Metric</th><th>Traditional ML</th><th>The Pattern</th><th>Terraphim AI</th></tr>
     </thead>

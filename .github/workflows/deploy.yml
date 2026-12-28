@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  pull_request:
   workflow_dispatch:
 
 env:
@@ -21,7 +22,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Build site and verify Markdown pages and llms.txt
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          bash scripts/build.sh
+
       - name: Load secrets from 1Password
+        if: github.event_name != 'pull_request'
         id: op-load-secrets
         uses: 1password/load-secrets-action@v2
         with:
@@ -32,8 +39,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.OP_ACCOUNT_ID }}
 
       - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy . --project-name=terraphim-rs --branch=main --commit-dirty=true
+          command: pages deploy dist --project-name=terraphim-rs --branch=main --commit-dirty=true
